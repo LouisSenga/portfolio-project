@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Syne, DM_Sans } from "next/font/google";
+import QueryProvider from "@/providers/QueryProvider";
 import "./globals.css";
 
 const syne = Syne({
@@ -42,7 +43,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${syne.variable} ${dmSans.variable}`}>
-      <body style={{ margin: 0, padding: 0 }}>{children}</body>
+      <body style={{ margin: 0, padding: 0 }}>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

@@ -5,7 +5,7 @@ import { Send } from "lucide-react";
 import { useState } from "react";
 import Card from "@/components/ui/Card";
 import TextField from "@/components/ui/TextField";
-import { createClient } from "@/lib/supabase/client";
+import { useCreateContactMessage } from "@/hooks/useCreateContactMessage";
 import { fontHeading } from "@/lib/styles";
 import { personalInfo } from "@/data/portfolio";
 
@@ -55,8 +55,8 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
     message: "",
   });
   const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { mutateAsync: createContactMessage, isPending } = useCreateContactMessage();
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -85,23 +85,18 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
       return;
     }
 
-    setLoading(true);
-
-    const supabase = createClient();
-    const { error } = await supabase.from("contact_messages").insert(payload);
-
-    if (error) {
-      console.error("Error inserting contact message:", error);
+    try {
+      await createContactMessage(payload);
+    } catch (submissionError) {
+      console.error("Error creating contact message:", submissionError);
       setError(
         "Impossible d'envoyer le message pour le moment. Réessayez dans un instant.",
       );
-      setLoading(false);
       return;
     }
 
     setForm({ name: "", email: "", subject: "", message: "" });
     setSent(true);
-    setLoading(false);
   };
 
   return (
@@ -130,7 +125,7 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
                 onChange={handleChange}
                 placeholder="Votre nom"
                 required
-                disabled={loading}
+                disabled={isPending}
               />
               <TextField
                 label="Email"
@@ -140,7 +135,7 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
                 placeholder="votre@email.com"
                 type="email"
                 required
-                disabled={loading}
+                disabled={isPending}
               />
             </div>
             <TextField
@@ -150,7 +145,7 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
               onChange={handleChange}
               placeholder="Mission freelance, collaboration..."
               required
-              disabled={loading}
+              disabled={isPending}
             />
             <TextField
               label="Message"
@@ -160,7 +155,7 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
               placeholder="Décrivez votre projet..."
               rows={5}
               required
-              disabled={loading}
+              disabled={isPending}
             />
             {error ? (
               <p
@@ -176,10 +171,10 @@ export default function ContactFormCard({ inView }: { inView: boolean }) {
             ) : null}
             <button
               type="submit"
-              disabled={loading}
+              disabled={isPending}
               className="submit-button"
-              style={{ opacity: loading ? 0.6 : 1 }}>
-              {loading ? (
+              style={{ opacity: isPending ? 0.6 : 1 }}>
+              {isPending ? (
                 <span className="spinner" />
               ) : (
                 <>

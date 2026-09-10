@@ -19,7 +19,7 @@ export const skills = [
   {
     category: "Base de données",
     icon: "🗄️",
-    items: ["MySQL", "PostgreSQL", "Supabase", "Redis", "Eloquent ORM"],
+    items: ["MySQL", "PostgreSQL", "Sequelize ORM", "Redis", "Eloquent ORM"],
   },
   {
     category: "Cloud & IA",
