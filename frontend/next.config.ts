@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-const backendApiUrl = (process.env.BACKEND_API_URL ?? "http://localhost:4000").replace(
-  /\/$/,
-  "",
-);
+const backendApiUrl = (
+  process.env.NEXT_PUBLIC_BACKEND_API_URL ?? "http://localhost:4000"
+).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   async rewrites() {
