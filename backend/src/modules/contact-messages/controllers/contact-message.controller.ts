@@ -14,7 +14,10 @@ const toContactMessageResponse = (message: ContactMessage) => ({
   updatedAt: message.updatedAt,
 });
 
-export const contactMessageController: Record<"create" | "list" | "updateStatus", RequestHandler> = {
+export const contactMessageController: Record<
+  "create" | "list" | "updateStatus",
+  RequestHandler
+> = {
   create: asyncHandler(async (request, response) => {
     const message = await contactMessageService.create(request.body);
 
@@ -33,7 +36,10 @@ export const contactMessageController: Record<"create" | "list" | "updateStatus"
   }),
 
   updateStatus: asyncHandler(async (request, response) => {
-    const message = await contactMessageService.updateStatus(request.params.id, request.body);
+    const message = await contactMessageService.updateStatus(
+      request.params.id as string,
+      request.body,
+    );
 
     response.json({ data: toContactMessageResponse(message) });
   }),
